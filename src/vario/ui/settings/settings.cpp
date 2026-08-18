@@ -205,6 +205,7 @@ void Settings::loadDefaults() {
   labs_thermalCore = DEF_LABS_THERMAL_CORE;
   labs_thermalTrack = DEF_LABS_THERMAL_TRACK;
   labs_leafLog = DEF_LABS_LEAF_LOG;
+  labs_landingAssist = DEF_LABS_LANDING_ASSIST;
 
   // Boot Flags
   boot_enterBootloader = DEF_ENTER_BOOTLOAD;
@@ -222,6 +223,7 @@ void Settings::loadDefaults() {
   disp_showUserPage = DEF_SHOW_USER;
   disp_showThermalCorePage = DEF_SHOW_THERMAL_CORE;
   disp_showThermalTrackPage = DEF_SHOW_THERMAL_TRACK;
+  disp_showLandingPage = DEF_SHOW_LANDING;
   disp_showNavPage = DEF_SHOW_NAV;
   startPage = DEF_STARTPAGE;
 
@@ -290,6 +292,7 @@ void Settings::retrieve() {
   labs_thermalCore = leafPrefs.getBool("LAB_THERM_CORE", DEF_LABS_THERMAL_CORE);
   labs_thermalTrack = leafPrefs.getBool("LAB_THERM_TRACK", DEF_LABS_THERMAL_TRACK);
   labs_leafLog = leafPrefs.getBool("LAB_LEAF_LOG", DEF_LABS_LEAF_LOG);
+  labs_landingAssist = leafPrefs.getBool("LAB_LAND_ASSIST", DEF_LABS_LANDING_ASSIST);
 
   // Boot Flags
   boot_enterBootloader = leafPrefs.getBool("ENTER_BOOTLOAD");
@@ -313,6 +316,8 @@ void Settings::retrieve() {
   disp_showThermalTrackPage = leafPrefs.getBool(
       "SHOW_THERM_TRK", leafPrefs.getBool("SHOW_THERM_NAV", DEF_SHOW_THERMAL_TRACK));
   if (!labs_thermalTrack) disp_showThermalTrackPage = false;
+  disp_showLandingPage = leafPrefs.getBool("SHOW_LANDING", DEF_SHOW_LANDING);
+  if (!labs_landingAssist) disp_showLandingPage = false;
   disp_showNavPage = leafPrefs.getBool("SHOW_NAV");
   startPage = leafPrefs.getUChar("START_PAGE", DEF_STARTPAGE);
   if (startPage > (uint8_t)MainPage::Navigate) startPage = DEF_STARTPAGE;
@@ -383,6 +388,7 @@ void Settings::save() {
   leafPrefs.putBool("LAB_THERM_CORE", labs_thermalCore);
   leafPrefs.putBool("LAB_THERM_TRACK", labs_thermalTrack);
   leafPrefs.putBool("LAB_LEAF_LOG", labs_leafLog);
+  leafPrefs.putBool("LAB_LAND_ASSIST", labs_landingAssist);
   // Boot Flags
   leafPrefs.putBool("ENTER_BOOTLOAD", boot_enterBootloader);
   leafPrefs.putBool("BOOT_TO_ON", boot_toOnState);
@@ -399,6 +405,7 @@ void Settings::save() {
   leafPrefs.putBool("SHOW_USER", disp_showUserPage);
   leafPrefs.putBool("SHOW_THERM_CORE", disp_showThermalCorePage);
   leafPrefs.putBool("SHOW_THERM_TRK", disp_showThermalTrackPage);
+  leafPrefs.putBool("SHOW_LANDING", disp_showLandingPage);
   leafPrefs.putBool("SHOW_NAV", disp_showNavPage);
   leafPrefs.putUChar("START_PAGE", startPage);
   // Fanet Settings

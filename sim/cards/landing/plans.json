@@ -1,0 +1,32 @@
+{
+  "schema": "leaf.landing_plans",
+  "schema_version": "v0.1.0",
+  "_comment": "The landing point for sim/recordings/landing-circuit.json, which is flown to touch down on this exact spot. Neither plan fixes an approach bearing: the pattern is built from the glider's own position now, and pinning the approach here would test the override path instead of the thing that runs on a real flight. Copy onto the emulated card with --seed-card sim/cards.",
+  "plans": [
+    {
+      "id": "sim-circuit-lz",
+      "name": "Sim Field",
+      "lz": {
+        "lat": 47.496743,
+        "lon": 11.226986,
+        "ele_m": 640
+      },
+      "circuit": "left",
+      "wind_range_deg": [
+        225,
+        315
+      ]
+    },
+    {
+      "id": "winch-example-lz",
+      "name": "Winch LZ",
+      "lz": {
+        "lat": 52.305883,
+        "lon": 13.101217,
+        "ele_m": 94
+      },
+      "circuit": "left"
+    }
+  ],
+  "_comment2": "The landing point for sim/recordings/example.igc, taken from the last fix of that recording: 52.305883 / 13.101217 at 94 m, which is the GNSS altitude the IGC reports there. GNSS rather than the pressure column on purpose -- heightReference anchors its absolute zero to the GPS fix and only takes deltas from the barometer, so a pressure figure (54 m here, ISA and uncorrected) would read as 40 m of height that is not there. No wind range: nothing about this plan constrains the pattern, which is the thing worth testing on a real flight. The two plans are a thousand kilometres apart, so autoSelectForWind picks by distance and never confuses them."
+}

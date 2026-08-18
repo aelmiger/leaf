@@ -16,14 +16,14 @@ logged.
 ```
 
 ```sh
-./sim/run.sh --scenario sim/recordings/example.igc
+./sim/run.sh --scenario sim/recordings/landing-circuit.json
 ```
 
 Both runners pass anything they do not recognise straight to `leafsim`, so every invocation
 below works through them (after `--` for `run.sh`):
 
 ```sh
-./sim/run.sh -- --setting LAB_THERM_TRACK=1
+./sim/run.sh -- --seed-card sim/cards --setting LAB_LAND_ASSIST=1
 ```
 
 The first build takes a few minutes; later ones are incremental. Nothing is installed on your
@@ -48,7 +48,7 @@ FANET headers. The emulator uses the same library versions as the firmware.
 | **Buttons** | Click them, or use the arrow keys and enter. Press-and-hold works, so hold-to-power-off and hold-to-repeat behave as they do in your hand |
 | **Clock** | ¼× to "max", pause, and single-step by 100 ms or 1 s of device time |
 | **Scenario** | Pick a recording, play/pause, scrub |
-| **Flight path** | The loaded recording in 3D — drag to orbit, wheel to zoom, shift-drag to pan. The track is coloured by climb rate and dimmed ahead of the playhead, with drop lines to a ground grid so height reads as distance |
+| **Flight path** | The loaded recording in 3D — drag to orbit, wheel to zoom, shift-drag to pan. The track is coloured by climb rate and dimmed ahead of the playhead, with drop lines to a ground grid so height reads as distance. The landing point and the circuit the assistant is drawing right now are overlaid on it, which is the quickest way to see why the landing page is saying what it is saying |
 | **Instruments** | Altitude, climb, pressure, GPS fix, ground speed, flight-timer state, current speaker tone |
 | **Board** | Battery percentage, charging state, and card insert/eject — all of which the firmware reacts to |
 | **Serial console** | The device's debug output, including fatal errors |
@@ -64,9 +64,13 @@ captured one are replayed by exactly the same code.
 |---|---|---|
 | `*.log` | Real captured GPS, IMU, pressure and ambient data | `BusLogger` on a device (Leaf Labs → start bus log) |
 | `*.igc` | GPS fixes and pressure altitude at 1 Hz | Any flight logged by Leaf or another vario |
-| `*.json` | Hand-authored flights: legs of heading, airspeed, climb and turn rate, in a wind | Written by you; `sim/recordings/` holds a thermal climb |
+| `*.json` | Hand-authored flights: legs of heading, airspeed, climb and turn rate, in a wind | Written by you; `sim/recordings/` holds a thermal climb and a landing circuit |
 
-The two `.igc` examples are real winch flights at the same field, a few minutes apart.
+The two `.igc` examples are real winch flights at the same field, each with its own landing
+point seeded from its own card set — `sim/cards` for `example.igc`, `sim/cards-example2` for
+`example2.igc`. They are kept apart because the two touch down 53 m from each other, and
+`autoSelectForWind` treats anything within 500 m as one site: on one card it would always pick
+the first and quietly measure the other approach against the wrong point.
 
 `.igc` and `.json` recordings have no IMU data behind them, so the emulator synthesises level
 flight at 1 g, carrying the vertical acceleration each change of climb rate implies. That is
@@ -107,7 +111,7 @@ A script is `<seconds> <command> [argument]` lines against device time:
 ```
 
 Page names are the firmware's own `MainPage` values: `Debug`, `Debug2`, `Basic`, `User`,
-`ThermalCore`, `ThermalTrack`, `Navigate`, `Menu`, `Charging`, `Blank`.
+`ThermalCore`, `ThermalTrack`, `Navigate`, `Landing`, `Menu`, `Charging`, `Blank`.
 
 Commands: `press` / `down` / `up`, `hold BUTTON [ms]`, `screenshot`, `inject` (one bus-log
 line), `scenario play|pause|seek`, `speed`, `status`, `expect-page`, `expect-serial`, `quit`.
@@ -132,13 +136,39 @@ sentences parses as a position but never sets the fix, and every one of those fi
 The scenario generator emits `GNGGA` / `GNRMC` / `GNGSA` / `GPGSV` for this reason. If you feed a
 hand-made recording and the values are missing, check the talker IDs first.
 
-**Leaf Labs features** — off by default on a device and therefore off in the
-emulator: `taskman` only runs their update calls when the setting is on, so their pages draw
-their frame and nothing else. Turn them on in the menus (the setting persists in `sim/state`),
-or preset them:
+The landing recording is a full arrival — a glide in, eleven descending holding circles, then
+downwind, base, final and touchdown on the landing point. It is flown to touch down on the landing
+point exactly, so the circle countdown should fall without ever counting back up, reach `GO NOW`
+as the surplus runs out, and the touchdown readout should close on `ON` through the last two legs.
+Anything else is a regression. It needs the landing point seeded onto the card:
 
 ```sh
-leafsim --setting LAB_THERM_TRACK=1 --setting SHOW_THERM_TRK=1
+leafsim --seed-card sim/cards --setting LAB_LAND_ASSIST=1 --setting SHOW_LANDING=1 \
+        --scenario sim/recordings/landing-circuit.json --play \
+        --script sim/scripts/landing-circuit.txt
+```
+
+Two things about that recording are worth knowing before writing another one. Leg headings are
+**air** headings — the player adds wind on top, so a leg that has to hold a course across wind must
+be written with its crab already applied. And the holding circles are not decoration: the wind
+estimator bins samples by ground track and needs three bins spanning half the circle, which no
+sequence of straight legs can ever supply. Without circles the assistant plans the whole arrival
+believing the air is calm.
+
+The pattern the assistant draws is built from the glider's own position, not from the wind: a
+straight entry leg from where it is, 90° onto a 90 m base leg, 90° again onto a 90 m final leg
+ending on the point. So a recording does not have to fly toward any particular compass direction
+for the assistant to have something to say — but it does have to arrive from the side you want to
+land toward, because the final leg is the reciprocal of the entry leg.
+
+**Thermal Track and Landing Assist** — both are Leaf Labs features, off by default on a device and
+therefore off in the emulator: `taskman` only runs their update calls when the setting is on, so
+the pages draw their frame and nothing else. Turn them on in the menus (the setting persists in
+`sim/state`), or preset them:
+
+```sh
+leafsim --setting LAB_THERM_TRACK=1 --setting SHOW_THERM_TRK=1 \
+        --setting LAB_LAND_ASSIST=1 --setting SHOW_LANDING=1
 ```
 
 `--setting` writes into the emulated device's saved settings before boot, using the NVS keys from
@@ -167,6 +197,11 @@ POST /api/inject             {"line":"P1234,92310"}
 POST /api/board              {"batteryPercent":42,"charging":true,"cardPresent":false}
 POST /api/restart            reboot the emulated device
 ```
+
+`/api/state` also carries a `landing` object — the assistant's state and command, the landing
+point, the three circuit nodes as latitude/longitude, and the height it needs against the height
+it has. It is snapshotted on the device thread along with everything else, so it is safe to read
+while the firmware is running, and it is what the flight-path view draws its overlay from.
 
 ## What is real and what is not
 
@@ -207,6 +242,7 @@ sim/
   web/index.html    the control panel
   recordings/       scenarios to play
   scripts/          timed scripts for headless runs
+  cards/            card contents a scenario needs to find (--seed-card)
   sdcard/           the emulated SD card (created on first run)
   state/            emulated non-volatile settings (created on first run)
 ```

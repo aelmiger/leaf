@@ -25,6 +25,7 @@
 #include "ui/display/pages/primary/page_charging.h"
 #include "ui/display/pages/primary/page_debug.h"
 #include "ui/display/pages/primary/page_debug2.h"
+#include "ui/display/pages/primary/page_landing.h"
 #include "ui/display/pages/primary/page_navigate.h"
 #include "ui/display/pages/primary/page_simple.h"
 #include "ui/display/pages/primary/page_thermal.h"
@@ -100,6 +101,8 @@ bool Display::isMainPageVisible(MainPage targetPage) const {
       return settings.labs_thermalTrack && settings.disp_showThermalTrackPage;
     case MainPage::Navigate:
       return settings.disp_showNavPage;
+    case MainPage::Landing:
+      return settings.labs_landingAssist && settings.disp_showLandingPage;
     case MainPage::Menu:
     case MainPage::Charging:
     case MainPage::Blank:
@@ -112,6 +115,7 @@ bool Display::hasEnabledPrimaryPage() const {
   return settings.disp_showBasicPage || settings.disp_showUserPage ||
          (settings.labs_thermalCore && settings.disp_showThermalCorePage) ||
          (settings.labs_thermalTrack && settings.disp_showThermalTrackPage) ||
+         (settings.labs_landingAssist && settings.disp_showLandingPage) ||
          settings.disp_showNavPage;
 }
 
@@ -131,6 +135,7 @@ MainPage Display::firstVisiblePrimaryPage(MainPage preferredPage) const {
   if (settings.labs_thermalTrack && settings.disp_showThermalTrackPage)
     return MainPage::ThermalTrack;
   if (settings.disp_showNavPage) return MainPage::Navigate;
+  if (settings.labs_landingAssist && settings.disp_showLandingPage) return MainPage::Landing;
   if (settings.dev_mode && settings.disp_showDebugPage) return MainPage::Debug;
   return MainPage::User;
 }
@@ -280,6 +285,10 @@ void Display::update() {
     case MainPage::Navigate:
       lastRenderContext_ = DisplayRenderContext::Navigate;
       navigatePage_draw();
+      break;
+    case MainPage::Landing:
+      lastRenderContext_ = DisplayRenderContext::Landing;
+      landingPage_draw();
       break;
     case MainPage::Menu:
       lastRenderContext_ = DisplayRenderContext::MainMenu;

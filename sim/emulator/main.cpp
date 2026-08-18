@@ -37,7 +37,7 @@ namespace {
         "  --state PATH        directory for non-volatile settings (default sim/state)\n"
         "  --recordings PATH   directory scanned for scenarios (default sim/recordings)\n"
         "  --seed-card PATH    copy a directory tree onto the card before boot, for files a\n"
-        "                      scenario needs to find there (waypoints, routes)\n"
+        "                      scenario needs to find there (e.g. sim/cards)\n"
         "  --scenario FILE     load a recording at startup\n"
         "  --play              start the loaded scenario immediately\n"
         "  --speed X           clock speed: 1 = real time, 10 = ten times faster, 0 = flat out\n"

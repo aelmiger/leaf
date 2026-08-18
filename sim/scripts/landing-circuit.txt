@@ -1,0 +1,28 @@
+# Walks the landing assistant through every phase of sim/recordings/landing-circuit.json and
+# screenshots each one.  Times are device seconds, which track scenario seconds because the
+# recording starts playing at boot.
+#
+#   leafsim --port 0 --speed 0 --accept-warning --seed-card sim/cards \
+#           --setting LAB_LAND_ASSIST=1 --setting SHOW_LANDING=1 \
+#           --setting SHOW_THERM_CORE=0 --setting SHOW_THERM_TRK=0 --setting SHOW_NAV=0 \
+#           --scenario sim/recordings/landing-circuit.json --play \
+#           --script sim/scripts/landing-circuit.txt
+#
+# With the other flight pages hidden, one RIGHT from the User page lands on Landing.
+20   press         RIGHT
+21   expect-page   Landing
+
+# Holding circles.  The first two are flown before there is 60 s of altitude history to arm on,
+# and before the wind estimator has anything to say, so the assistant sits in STANDBY and withholds
+# the touchdown figure.  It arms during the third and the countdown runs from there.
+50   screenshot    sim/build/la-standby.png
+100  screenshot    sim/build/la-circle-count.png
+160  screenshot    sim/build/la-circle-last.png
+192  screenshot    sim/build/la-circle-go.png
+
+# The approach itself: the assistant establishes on the axis and switches to speed guidance.
+225  screenshot    sim/build/la-downwind.png
+257  screenshot    sim/build/la-base.png
+272  screenshot    sim/build/la-final.png
+286  screenshot    sim/build/la-flare.png
+289  quit

@@ -81,9 +81,10 @@
 #define DEF_ECO_MODE 0  // default off to allow reprogramming easier
 
 // Leaf Labs Settings
-#define DEF_LABS_THERMAL_CORE 0   // default hide experimental thermal core page
-#define DEF_LABS_THERMAL_TRACK 0  // default hide experimental thermal tracking
-#define DEF_LABS_LEAF_LOG 0       // default hide experimental Leaf Log linking
+#define DEF_LABS_THERMAL_CORE 0    // default hide experimental thermal core page
+#define DEF_LABS_THERMAL_TRACK 0   // default hide experimental thermal tracking
+#define DEF_LABS_LEAF_LOG 0        // default hide experimental Leaf Log linking
+#define DEF_LABS_LANDING_ASSIST 0  // default hide experimental landing assist
 
 // Boot Flags
 // Boot-to-ON Flag (when resetting from system updates,
@@ -104,6 +105,7 @@
 #define DEF_SHOW_USER 1           // Enable user page
 #define DEF_SHOW_THERMAL_CORE 1   // Enable thermal core page when lab is enabled
 #define DEF_SHOW_THERMAL_TRACK 0  // Enable thermal track page
+#define DEF_SHOW_LANDING 0        // Enable landing assist page
 #define DEF_SHOW_NAV 0            // Enable navigate page
 #define DEF_STARTPAGE 3           // Start on User page
 
@@ -183,6 +185,7 @@ setting | samples | time avg
   bool labs_thermalCore;
   bool labs_thermalTrack;
   bool labs_leafLog;
+  bool labs_landingAssist;
 
   // Boot Flags
   bool boot_enterBootloader;
@@ -201,6 +204,7 @@ setting | samples | time avg
   bool disp_showUserPage;
   bool disp_showThermalCorePage;
   bool disp_showThermalTrackPage;
+  bool disp_showLandingPage;
   bool disp_showNavPage;
   uint8_t startPage;
 

@@ -1,0 +1,145 @@
+{
+  "description": "A full arrival at a landing field in a 5 m/s westerly: a glide in from the west, eleven descending left-hand holding circles over the approach line to burn off 240 m of surplus height, then the circuit itself - downwind, base, final - flown to touchdown on the landing point. The geometry is fitted to the circuit the landing assistant draws for this wind (downwind ~465 m at ~110 m abeam, base ~110 m, final ~140 m), so the assistant walks STANDBY -> ARMED -> circle countdown -> GO NOW -> FINAL -> LAND in turn and the touchdown estimate reads ON down the whole approach. The landing point that goes with it is sim/cards/landing/plans.json.",
+  "_authoring_notes": [
+    "Headings here are AIR headings: sim/emulator/scenario.cpp adds the wind on top, so a leg that must track a given course across wind has to be written with its crab already applied. The base leg is flown at 330 to track 358 - written as 000 it would track 025 and drift 175 m downwind, which is what made the previous version of this recording miss the base corridor entirely.",
+    "The circles come first for two reasons. They are what a pilot actually does with surplus height over the field, and they are the only thing in a landing approach that gives the wind estimator what it needs: it bins samples by ground track and wants three bins spanning half the circle, which straight legs can never provide. Without them the assistant flies the whole circuit believing the air is calm.",
+    "Circles are -24 deg/s, so 15 s and ~22 m each: that puts the per-circle loss inside the 1..60 m window the circle detector will believe, and 24 deg/s is a ~24 degree bank, which the assistant has to allow for or it reads the extra sink of a banked wing as sinking air. Eleven of them is what it takes for the countdown to start around 6 and reach GO NOW on the last one - the flight then joins the circuit on profile, so the advice and the recording agree.",
+    "The 30 s arrival glide sets the start 1.9 km out, just inside CANDIDATE_RADIUS_M, and gives the altitude history a head start: arming needs 60 s of it (DESCENT_WINDOW_S), so the assistant is still in STANDBY through the first two circles and arms during the third. That is the intended sequence, not a defect."
+  ],
+  "start": {
+    "lat": 47.495549,
+    "lon": 11.201998,
+    "altitudeM": 1027,
+    "headingDeg": 90,
+    "hour": 16
+  },
+  "wind": {
+    "speedMps": 5.0,
+    "fromDeg": 270
+  },
+  "ambient": {
+    "temperatureC": 22.0,
+    "humidity": 40.0
+  },
+  "legs": [
+    {
+      "durationS": 30,
+      "airspeedMps": 10.5,
+      "climbMps": -1.3,
+      "headingDeg": 90,
+      "comment": "arrival glide from the west, downwind, 387 m above the field"
+    },
+    {
+      "durationS": 15,
+      "airspeedMps": 10.5,
+      "climbMps": -1.45,
+      "turnRateDegPerS": -24,
+      "comment": "holding circle 1 of 11 - left hand, matching the circuit"
+    },
+    {
+      "durationS": 15,
+      "airspeedMps": 10.5,
+      "climbMps": -1.45,
+      "turnRateDegPerS": -24,
+      "comment": "circle 2 - the wind estimator now has tracks in every bin"
+    },
+    {
+      "durationS": 15,
+      "airspeedMps": 10.5,
+      "climbMps": -1.45,
+      "turnRateDegPerS": -24,
+      "comment": "circle 3 - first estimate lands here, and the circuit stops being drawn for calm air"
+    },
+    {
+      "durationS": 15,
+      "airspeedMps": 10.5,
+      "climbMps": -1.45,
+      "turnRateDegPerS": -24,
+      "comment": "circle 4 - countdown live from about here"
+    },
+    {
+      "durationS": 15,
+      "airspeedMps": 10.5,
+      "climbMps": -1.45,
+      "turnRateDegPerS": -24,
+      "comment": "circle 5"
+    },
+    {
+      "durationS": 15,
+      "airspeedMps": 10.5,
+      "climbMps": -1.45,
+      "turnRateDegPerS": -24,
+      "comment": "circle 6"
+    },
+    {
+      "durationS": 15,
+      "airspeedMps": 10.5,
+      "climbMps": -1.45,
+      "turnRateDegPerS": -24,
+      "comment": "circle 7"
+    },
+    {
+      "durationS": 15,
+      "airspeedMps": 10.5,
+      "climbMps": -1.45,
+      "turnRateDegPerS": -24,
+      "comment": "circle 8"
+    },
+    {
+      "durationS": 15,
+      "airspeedMps": 10.5,
+      "climbMps": -1.45,
+      "turnRateDegPerS": -24,
+      "comment": "circle 9"
+    },
+    {
+      "durationS": 15,
+      "airspeedMps": 10.5,
+      "climbMps": -1.45,
+      "turnRateDegPerS": -24,
+      "comment": "circle 10 - the assistant should be down to LAST by now"
+    },
+    {
+      "durationS": 15,
+      "airspeedMps": 10.5,
+      "climbMps": -1.45,
+      "turnRateDegPerS": -24,
+      "comment": "circle 11 - rolls out on 090, on the downwind heading"
+    },
+    {
+      "durationS": 45,
+      "airspeedMps": 10.5,
+      "climbMps": -1.2,
+      "headingDeg": 90,
+      "comment": "downwind leg, field to the left, 15.5 m/s over the ground"
+    },
+    {
+      "durationS": 6,
+      "airspeedMps": 10.5,
+      "climbMps": -1.35,
+      "turnRateDegPerS": -20,
+      "comment": "left turn onto base, 090 to 330 (the crab heading)"
+    },
+    {
+      "durationS": 8,
+      "airspeedMps": 10.5,
+      "climbMps": -1.3,
+      "headingDeg": 330,
+      "comment": "base leg: heading 330 tracks 358 across the westerly. Short, because the drawn base leg is only ~110 m and the two turns eat most of it - it is still long enough to hold a steady track for the 3 s the phase machine needs."
+    },
+    {
+      "durationS": 3,
+      "airspeedMps": 10.5,
+      "climbMps": -1.35,
+      "turnRateDegPerS": -20,
+      "comment": "left turn onto final, 330 to 270"
+    },
+    {
+      "durationS": 27,
+      "airspeedMps": 10.5,
+      "climbMps": -1.2,
+      "headingDeg": 270,
+      "comment": "final into wind at 5.5 m/s, touching down on the landing point"
+    }
+  ]
+}

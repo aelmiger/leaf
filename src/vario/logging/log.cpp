@@ -13,6 +13,7 @@
 #include "logbook/igc.h"
 #include "logbook/logbook_entry.h"
 #include "navigation/gpx.h"
+#include "navigation/landing_assist.h"
 #include "navigation/thermal_tracker.h"
 #include "power.h"
 #include "storage/sd_card.h"
@@ -290,6 +291,8 @@ void flightTimer_start() {
   flight = &igcFlight;
   thermalTracker.reset();
   thermalCore.reset();
+  // A sticky disarm only lasts for the flight it was made in, so this clears it too.
+  landing::landingAssist.reset();
 
   logbook.logStartedAt = millis() / 1000;
   log_captureValues();

@@ -1,7 +1,7 @@
 // The emulated filesystem: firmware paths resolved under a host directory.
 //
 // The card is a folder, so everything the firmware writes -- IGC flights, logbook JSON, bus logs,
-// waypoint files, routes -- lands on disk where you can read it after the run, and files
+// waypoint files, landing plans -- lands on disk where you can read it after the run, and files
 // you drop in beforehand are there for the firmware to find.
 
 #include <FS.h>

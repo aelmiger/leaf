@@ -1,7 +1,7 @@
 // Arduino FS / File for the host emulator, backed by a directory on the host filesystem.
 //
 // The emulated SD card is a real folder (sim/sdcard by default), so IGC files, logbooks, GPX
-// waypoints, routes and settings written by the firmware are ordinary files you can open,
+// waypoints, landing plans and settings written by the firmware are ordinary files you can open,
 // diff and check in.  Paths are absolute in the firmware's world ("/logs/x.igc") and get resolved
 // under the card root here.
 #pragma once

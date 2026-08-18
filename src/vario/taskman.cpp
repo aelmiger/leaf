@@ -23,6 +23,7 @@
 #include "instruments/imu.h"
 #include "logging/log.h"
 #include "navigation/gpx.h"
+#include "navigation/landing_assist.h"
 #include "navigation/thermal_core.h"
 #include "navigation/thermal_tracker.h"
 #include "navigation/user_waypoints.h"
@@ -373,6 +374,10 @@ void TaskManager::setNecessaryTasksForBlock() {
       // 5 - gps
       if (current100msBlock == 6)
         performTask.thermalNavigation = true;  // every half second: thermal nav/display cache
+      // Landing assist at 5Hz.  A turn cue at 1Hz carries up to a second of latency, and at
+      // 13 m/s of downwind ground speed that is 13m of error on the single most
+      // timing-sensitive call in the feature.
+      if ((current100msBlock & 1) == 0) performTask.landingAssist = true;
       if (current100msBlock == 7) {
         performTask.power = true;   // every second: power checks
         performTask.sdCard = true;  // check if SD card state has changed and remount if needed
@@ -439,6 +444,10 @@ void TaskManager::doNecessaryTasks(void) {
     if (settings.labs_thermalCore) thermalCore.update();
     performTask.thermalNavigation = false;
   }
+  if (performTask.landingAssist) {
+    if (settings.labs_landingAssist) landing::landingAssist.update();
+    performTask.landingAssist = false;
+  }
   if (performTask.power) {
     power.update();
     checkpointOnce(loggedFirstPowerTask, "task-power-first");
@@ -460,6 +469,7 @@ void TaskManager::doNecessaryTasks(void) {
         navigator.loadPersistedState(false);
         heap_monitor::checkpoint("task-nav-restore-state");
         user_waypoints::loadIntoNavigator();
+        if (settings.labs_landingAssist) landing::landingPlans.loadFromCard();
         heap_monitor::checkpoint("task-nav-restore-end");
       }
     }

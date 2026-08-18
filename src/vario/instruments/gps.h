@@ -38,6 +38,8 @@ struct GPSFixInfo {
   // float latError;
   // float lonError;
   float error;
+  // Vertical error standard deviation in metres, as reported by the receiver in GST field 8.
+  float altError;
   uint8_t numberOfSats;
   uint8_t fix;
   uint8_t fixMode;
@@ -136,6 +138,7 @@ class LeafGPS : public TinyGPSPlus, IMessageSource, public MessageSink<LeafGPS, 
   // Need to read from the GST sentence which TinyGPS doesn't do by default
   TinyGPSCustom latAccuracy;  // Latitude error - standard deviation
   TinyGPSCustom lonAccuracy;  // Longitude error - standard deviation
+  TinyGPSCustom altAccuracy;  // Altitude error - standard deviation
   TinyGPSCustom fix;          // Fix (0=none, 1=GPS, 2=DGPS, 3=Valid PPS)
   TinyGPSCustom fixMode;      // Fix mode (1=No fix, 2=2D fix, 3=3D fix)
 

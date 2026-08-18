@@ -156,7 +156,34 @@ namespace sim {
           << ",\"scenario\":{\"name\":\"" << jsonEscape(s.scenarioName)
           << "\",\"positionS\":" << s.scenarioPositionS << ",\"lengthS\":" << s.scenarioLengthS
           << ",\"playing\":" << (s.scenarioPlaying ? "true" : "false") << "}";
-      out << "}";
+
+      out << ",\"landing\":{\"valid\":" << (s.landingValid ? "true" : "false");
+      if (s.landingValid) {
+        out << ",\"state\":\"" << jsonEscape(s.landingState) << "\",\"command\":\""
+            << jsonEscape(s.landingCommand) << "\"";
+        out.precision(6);
+        out << ",\"lz\":{\"lat\":" << s.lzLatitude << ",\"lon\":" << s.lzLongitude;
+        out.precision(1);
+        out << ",\"elevationM\":" << s.lzElevationM << "}";
+        out << ",\"circuit\":[";
+        for (int i = 0; i < 3; i++) {
+          if (i) out << ",";
+          out.precision(6);
+          out << "{\"lat\":" << s.circuitLatitude[i] << ",\"lon\":" << s.circuitLongitude[i] << "}";
+        }
+        out << "]";
+        out.precision(1);
+        out << ",\"heightM\":" << s.landingHeightM << ",\"requiredM\":" << s.landingRequiredM
+            << ",\"touchdownM\":" << s.landingTouchdownM
+            << ",\"touchdownUsable\":" << (s.landingTouchdownUsable ? "true" : "false")
+            << ",\"circles\":" << (int)s.landingCircles << ",\"leg\":\"" << jsonEscape(s.landingLeg)
+            << "\""
+            << ",\"committed\":" << (s.landingCommitted ? "true" : "false")
+            << ",\"direct\":" << (s.landingDirect ? "true" : "false")
+            << ",\"left\":" << (s.landingLeftCircuit ? "true" : "false")
+            << ",\"deviationM\":" << s.landingDeviationM;
+      }
+      out << "}}";
       return out.str();
     }
 

@@ -4,6 +4,7 @@
 
 #include "logging/log.h"
 #include "navigation/gpx.h"
+#include "navigation/landing_plan.h"
 #include "navigation/user_waypoints.h"
 #include "ui/audio/sound_effects.h"
 #include "ui/audio/speaker.h"
@@ -18,6 +19,7 @@ enum flight_tools_menu_items {
   cursor_flight_tools_profiles,
   cursor_flight_tools_varioVolume,
   cursor_flight_tools_savePoint,
+  cursor_flight_tools_setLandingZone,
   cursor_flight_tools_navHeader,
   cursor_flight_tools_navStatus,
   cursor_flight_tools_resumeRoute,
@@ -70,7 +72,7 @@ void FlightToolsMenuPage::draw() {
 
     uint8_t setting_name_x = 2;
     uint8_t setting_choice_x = 76;
-    uint8_t menu_items_y[] = {190, 45, 60, 75, 112, 126, 141, 141, 156, 156, 171};
+    uint8_t menu_items_y[] = {190, 45, 60, 75, 90, 112, 126, 141, 141, 156, 156, 171};
 
     for (int i = 0; i <= cursor_max; i++) {
       if (row_hidden(i)) continue;
@@ -98,6 +100,11 @@ void FlightToolsMenuPage::draw() {
           break;
         case cursor_flight_tools_savePoint:
           menu_ui::drawLabel(setting_name_x, menu_items_y[i], "Save Point",
+                             menu_ui::GLYPH_NAV_POINT_SAVE);
+          menu_ui::drawEnterIcon(setting_choice_x, menu_items_y[i], selected);
+          break;
+        case cursor_flight_tools_setLandingZone:
+          menu_ui::drawLabel(setting_name_x, menu_items_y[i], "Set LZ Here",
                              menu_ui::GLYPH_NAV_POINT_SAVE);
           menu_ui::drawEnterIcon(setting_choice_x, menu_items_y[i], selected);
           break;
@@ -171,6 +178,22 @@ void FlightToolsMenuPage::setting_change(Button dir, ButtonEvent state, uint8_t 
         cursor_position = cursor_flight_tools_back;
       }
       break;
+    case cursor_flight_tools_setLandingZone:
+      if (state == ButtonEvent::CLICKED && (dir == Button::CENTER || dir == Button::RIGHT)) {
+        // Marking the point while standing in the field is the accurate path: the reference
+        // altitude is captured from the same fused estimate that later measures height above
+        // it, so the two share their errors and largely cancel.
+        String error;
+        if (landing::landingPlans.captureHere(true, error)) {
+          speaker.playSound(fx::confirm);
+        } else {
+          Serial.print("Set LZ failed: ");
+          Serial.println(error);
+          speaker.playSound(fx::bad);
+        }
+        cursor_position = cursor_flight_tools_back;
+      }
+      break;
     case cursor_flight_tools_resumeRoute:
     case cursor_flight_tools_resumePoint:
       if (state == ButtonEvent::CLICKED && (dir == Button::CENTER || dir == Button::RIGHT)) {
@@ -228,6 +251,7 @@ bool FlightToolsMenuPage::row_selectable(int8_t row) const {
 }
 
 bool FlightToolsMenuPage::row_hidden(int8_t row) const {
+  if (row == cursor_flight_tools_setLandingZone) return !settings.labs_landingAssist;
   if (row == cursor_flight_tools_navHeader || row == cursor_flight_tools_navStatus)
     return !nav_section_visible();
   if (row == cursor_flight_tools_resumeRoute)

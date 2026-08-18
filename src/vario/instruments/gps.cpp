@@ -121,6 +121,7 @@ LeafGPS::LeafGPS() {
 
   latAccuracy.begin(gps, "GPGST", 6);
   lonAccuracy.begin(gps, "GPGST", 7);
+  altAccuracy.begin(gps, "GPGST", 8);
   fix.begin(gps, "GNGGA", 6);
   fixMode.begin(gps, "GNGSA", 2);
 }
@@ -174,6 +175,17 @@ void LeafGPS::updateFixInfo() {
   // gpsFixInfo.error = sqrt(gpsFixInfo.latError * gpsFixInfo.latError +
   //                         gpsFixInfo.lonError * gpsFixInfo.lonError);
   fixInfo.error = (float)hdop.value() * 5 / 100;
+
+  // The receiver computes its own vertical error estimate and reports it in GST field 8.  That
+  // is far better than anything we could infer from HDOP, and the landing assistant uses it to
+  // size the confidence band it shows the pilot.  Fall back to a scaled HDOP when the receiver
+  // is not emitting GST (or has not yet converged on a solution).
+  const float reportedAltError = atof(altAccuracy.value());
+  if (reportedAltError > 0.0f && reportedAltError < 200.0f) {
+    fixInfo.altError = reportedAltError;
+  } else {
+    fixInfo.altError = fixInfo.error * 1.5f;
+  }
 }
 
 void LeafGPS::update() {

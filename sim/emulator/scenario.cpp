@@ -406,7 +406,7 @@ namespace sim {
 
     // A synthetic scenario is a start state plus a list of legs.  Each leg holds a heading, speed
     // and climb rate for a duration; "turnRate" makes it a circle, which is how thermals and
-    // circuits get authored.
+    // landing circuits get authored.
     double latitude = doc["start"]["lat"] | 47.5;
     double longitude = doc["start"]["lon"] | 11.2;
     double altitude = doc["start"]["altitudeM"] | 1500.0;
@@ -431,7 +431,7 @@ namespace sim {
     double previousClimbRate = legs[0]["climbMps"] | 0.0;
 
     // Wind is applied as drift: the aircraft flies its airspeed through a moving air mass, which
-    // is what makes wind estimation do anything interesting.
+    // is what makes wind estimation and the landing assistant do anything interesting.
     const double windToRad = (windFrom + 180.0) * RADIANS_PER_DEGREE;
     const double windNorth = windSpeed * cos(windToRad);
     const double windEast = windSpeed * sin(windToRad);

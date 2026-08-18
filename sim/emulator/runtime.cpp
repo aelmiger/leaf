@@ -16,6 +16,8 @@
 #include "instruments/baro.h"
 #include "instruments/gps.h"
 #include "logging/log.h"
+#include "navigation/landing_assist.h"
+#include "navigation/landing_plan.h"
 #include "power.h"
 #include "scenario.h"
 #include "script.h"
@@ -371,6 +373,38 @@ namespace sim {
 
     s.toneHz = board().currentTone();
     s.volume = board().volume();
+
+    {
+      const landing::LandingGuidance& g = landing::landingAssist.guidance();
+      const landing::LandingPlan* plan = landing::landingPlans.selected();
+      if (g.hasPlan && plan != nullptr) {
+        s.landingValid = true;
+        s.landingState = landing::landingAssist.stateText();
+        s.landingCommand = landing::landingAssist.commandText();
+        s.lzLatitude = plan->lat;
+        s.lzLongitude = plan->lon;
+        s.lzElevationM = plan->hasReferenceAlt ? plan->referenceAltM : plan->elevationM;
+        // The path as the assistant is actually flying it: where the entry leg from the glider
+        // joins, the base turn, and the final turn.
+        const landing::Vec2 nodes[3] = {g.joinPointM, g.circuit.baseEntry, g.circuit.finalEntry};
+        for (int i = 0; i < 3; i++) {
+          landing::latLonFromOffset(nodes[i], plan->lat, plan->lon, &s.circuitLatitude[i],
+                                    &s.circuitLongitude[i]);
+        }
+        s.landingHeightM = g.heightAboveLzM;
+        s.landingRequiredM = g.heightRequiredM;
+        s.landingTouchdownM = g.touchdownErrorM;
+        s.landingTouchdownUsable = g.touchdownUsable;
+        s.landingCircles = g.circlesRemaining;
+        s.landingLeg = g.leg == landing::PathLeg::Final  ? "final"
+                       : g.leg == landing::PathLeg::Base ? "base"
+                                                         : "entry";
+        s.landingCommitted = g.patternCommitted;
+        s.landingDirect = g.directToTarget;
+        s.landingLeftCircuit = g.circuit.leftCircuit;
+        s.landingDeviationM = g.deviationM;
+      }
+    }
 
     const Scenario::State scenarioState = scenario().state();
     s.scenarioName = scenarioState.name;

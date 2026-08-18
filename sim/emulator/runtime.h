@@ -62,6 +62,31 @@ namespace sim {
     double scenarioPositionS = 0;
     double scenarioLengthS = 0;
     bool scenarioPlaying = false;
+
+    // Landing assistant, snapshotted here rather than read from the HTTP thread: the guidance
+    // struct is rewritten five times a second by the device thread.  The circuit is published as
+    // latitude/longitude so the flight-path view can draw it in the same frame as the track.
+    bool landingValid = false;
+    std::string landingState;
+    std::string landingCommand;
+    double lzLatitude = 0;
+    double lzLongitude = 0;
+    float lzElevationM = 0;
+    double circuitLatitude[3] = {0, 0, 0};  // path join point, base entry, final entry
+    double circuitLongitude[3] = {0, 0, 0};
+    float landingHeightM = 0;
+    float landingRequiredM = 0;
+    float landingTouchdownM = 0;
+    bool landingTouchdownUsable = false;
+    uint8_t landingCircles = 0;
+    // Why the assistant is saying what it is saying: which leg it thinks the glider is on,
+    // whether the pattern has stopped being redrawn around it, and how far off the drawn plan it
+    // is.  All three are the difference between "the number looks wrong" and knowing why.
+    std::string landingLeg;
+    bool landingCommitted = false;
+    bool landingDirect = false;
+    bool landingLeftCircuit = true;
+    float landingDeviationM = 0;
   };
 
   class Runtime {
@@ -72,7 +97,7 @@ namespace sim {
       std::string recordingsPath = "sim/recordings";
 
       // Files copied onto the card at startup if it does not already have them: waypoints,
-      // routes, anything a scenario needs to find already on the device.  The card itself
+      // landing plans, anything a scenario needs to find already on the device.  The card itself
       // is scratch (the firmware writes logs into it), so the reproducible content lives here.
       std::string seedCardPath;
       double speed = 1.0;

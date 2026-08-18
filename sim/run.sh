@@ -6,7 +6,7 @@
 #
 # Anything after `--` is passed straight to leafsim, so the invocations in README.md work here:
 #
-#   ./sim/run.sh -- --setting LAB_THERM_TRACK=1
+#   ./sim/run.sh -- --seed-card sim/cards --setting LAB_LAND_ASSIST=1
 set -e
 
 PORT=8080

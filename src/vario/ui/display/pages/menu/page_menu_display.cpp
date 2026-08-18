@@ -18,6 +18,7 @@ enum display_menu_items {
   cursor_display_show_thermal_core,
   cursor_display_show_thermal_track,
   cursor_display_show_navigate,
+  cursor_display_show_landing,
   cursor_display_contrast,
 };
 
@@ -28,6 +29,7 @@ namespace {
     if (settings.disp_showUserPage) count++;
     if (settings.labs_thermalCore && settings.disp_showThermalCorePage) count++;
     if (settings.labs_thermalTrack && settings.disp_showThermalTrackPage) count++;
+    if (settings.labs_landingAssist && settings.disp_showLandingPage) count++;
     if (settings.disp_showNavPage) count++;
     return count;
   }
@@ -93,6 +95,12 @@ void DisplayMenuPage::draw() {
           break;
         case cursor_display_show_navigate:
           if (settings.disp_showNavPage)
+            menu_ui::printGlyph(menu_ui::ICON_ON);
+          else
+            menu_ui::printGlyph(menu_ui::ICON_OFF);
+          break;
+        case cursor_display_show_landing:
+          if (settings.disp_showLandingPage)
             menu_ui::printGlyph(menu_ui::ICON_ON);
           else
             menu_ui::printGlyph(menu_ui::ICON_OFF);
@@ -175,6 +183,10 @@ void DisplayMenuPage::setting_change(Button dir, ButtonEvent state, uint8_t coun
       if (state == ButtonEvent::CLICKED && (dir == Button::CENTER || dir == Button::RIGHT))
         togglePrimaryPageSetting(&settings.disp_showThermalTrackPage);
       break;
+    case cursor_display_show_landing:
+      if (state == ButtonEvent::CLICKED && (dir == Button::CENTER || dir == Button::RIGHT))
+        togglePrimaryPageSetting(&settings.disp_showLandingPage);
+      break;
     case cursor_display_contrast:
       if (state == ButtonEvent::CLICKED || state == ButtonEvent::INCREMENTED)
         settings.adjustContrast(dir);
@@ -198,7 +210,8 @@ bool DisplayMenuPage::cursorUsesLeftButton() const {
 
 bool DisplayMenuPage::row_hidden(uint8_t row) const {
   return (row == cursor_display_show_thermal_core && !settings.labs_thermalCore) ||
-         (row == cursor_display_show_thermal_track && !settings.labs_thermalTrack);
+         (row == cursor_display_show_thermal_track && !settings.labs_thermalTrack) ||
+         (row == cursor_display_show_landing && !settings.labs_landingAssist);
 }
 
 uint8_t DisplayMenuPage::row_y(uint8_t row) const {

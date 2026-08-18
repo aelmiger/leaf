@@ -18,6 +18,7 @@ struct ManagedTasks {
   bool display = true;  // update display
   bool thermalDetector = true;    // detect/save thermals from the latest GPS fix and pressure alt
   bool thermalNavigation = true;  // update relative thermal locations for display/nav
+  bool landingAssist = true;      // landing circuit solution; runs at 5Hz for turn-cue latency
   bool power = true;              // check battery, check auto-turn-off, etc
   bool log = true;                // check auto-start, increment timers, update log file, etc
   bool tempRH = true;       // (1) trigger temp & humidity measurements, (2) process values and save

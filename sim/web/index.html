@@ -404,6 +404,8 @@
       document.getElementById('play').classList.toggle('on', playing);
     }
 
+    landing = status.landing;
+
     // Loading is queued onto the device thread, so fetching the track straight after the POST
     // races the install and comes back empty. The name in the status stream is the reliable
     // signal that a recording is actually in place -- and it also catches one loaded from the
@@ -431,18 +433,19 @@
   // A hand-rolled projection on a 2D canvas rather than a WebGL library: the page is served off
   // the emulator itself with no network, the scene is a polyline and a rectangle, and a painter's
   // algorithm over a few hundred points is nothing. Axes are metres east / north / up from the
-  // first fix, which keeps the maths in the same frame the firmware works in.
+  // first fix, which keeps the maths in the same frame the landing assistant works in.
   const view = { yaw: -0.6, pitch: 0.5, zoom: 1, panX: 0, panY: 0, follow: true };
   const DEFAULT_VIEW = { ...view };
   let track = null;        // [{x, y, z, t}]
   let loadedTrackName = null;
   let trackBounds = null;
+  let landing = null;      // latest landing geometry from the status stream
   let gliderIndex = 0;
 
   const METRES_PER_DEG_LAT = 111320;
 
   function project(p) {
-    // Yaw about the vertical axis, then tilt. Orthographic: a flight path is small enough
+    // Yaw about the vertical axis, then tilt. Orthographic: a landing circuit is small enough
     // that perspective adds distortion without adding information.
     const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw);
     const cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
@@ -472,6 +475,13 @@
       y: canvas.height / 2 + q.sy * scale + view.panY,
       depth: q.depth,
     };
+  }
+
+  function llToLocal(lat, lon, altM) {
+    const ref = track ? track.ref : null;
+    if (!ref) return { x: 0, y: 0, z: 0 };
+    const mPerLon = METRES_PER_DEG_LAT * Math.cos(ref.lat * Math.PI / 180);
+    return { x: (lon - ref.lon) * mPerLon, y: (lat - ref.lat) * METRES_PER_DEG_LAT, z: altM };
   }
 
   function drawPath() {
@@ -527,6 +537,29 @@
       g.beginPath(); g.moveTo(pa.x, pa.y); g.lineTo(pb.x, pb.y); g.stroke();
     }
 
+    // Landing point and the circuit the assistant is drawing right now.
+    if (landing && landing.valid && track.ref) {
+      const lz = llToLocal(landing.lz.lat, landing.lz.lon, landing.lz.elevationM);
+      const nodes = landing.circuit.map(n => llToLocal(n.lat, n.lon, landing.lz.elevationM));
+      const ring = [nodes[0], nodes[1], nodes[2], lz];
+
+      g.strokeStyle = '#e0b060';
+      g.lineWidth = 1.5;
+      g.setLineDash([5, 4]);
+      g.beginPath();
+      ring.forEach((n, i) => {
+        const s = toScreen(canvas, n, scale, origin);
+        i ? g.lineTo(s.x, s.y) : g.moveTo(s.x, s.y);
+      });
+      g.stroke();
+      g.setLineDash([]);
+
+      const s = toScreen(canvas, lz, scale, origin);
+      g.strokeStyle = '#e0b060';
+      g.beginPath(); g.arc(s.x, s.y, 7, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(s.x, s.y, 2.5, 0, Math.PI * 2); g.fillStyle = '#e0b060'; g.fill();
+    }
+
     // The glider: a dot with a vertical drop line to the ground.
     const here = track.points[gliderIndex];
     if (here) {
@@ -546,6 +579,12 @@
     let line = `${track.points.length} fixes · ${trackBounds.spanXY.toFixed(0)} m across · `
       + `${trackBounds.z0.toFixed(0)}–${trackBounds.z1.toFixed(0)} m`;
     if (here) line += ` · glider ${here.z.toFixed(0)} m at ${here.t.toFixed(0)} s`;
+    if (landing && landing.valid) {
+      line += ` · ${landing.state}: ${landing.heightM.toFixed(0)} m above LZ, `
+        + `needs ${landing.requiredM.toFixed(0)} m`;
+      if (landing.touchdownUsable) line += `, touchdown ${landing.touchdownM.toFixed(0)} m`;
+      if (landing.circles) line += `, ${landing.circles} circles`;
+    }
     return line;
   }
 

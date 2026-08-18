@@ -1,0 +1,17 @@
+{
+  "schema": "leaf.landing_plans",
+  "schema_version": "v0.1.0",
+  "_comment": "The landing point for sim/recordings/example2.igc: 52.306033 / 13.100483 at 94 m, the GNSS altitude of that recording's last fix. It lives in its own card set rather than alongside the example.igc plan because the two flights land 53 m apart at the same field, and autoSelectForWind treats anything within 500 m as one site -- so with both plans on one card it would always pick the first and quietly measure this approach against a point 53 m away. Seed it with --seed-card sim/cards-example2.",
+  "plans": [
+    {
+      "id": "winch-example2-lz",
+      "name": "Winch LZ 2",
+      "lz": {
+        "lat": 52.306033,
+        "lon": 13.100483,
+        "ele_m": 94
+      },
+      "circuit": "left"
+    }
+  ]
+}

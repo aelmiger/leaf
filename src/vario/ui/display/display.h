@@ -28,9 +28,10 @@ enum class MainPage : uint8_t {
   ThermalCore = 4,
   ThermalTrack = 5,
   Navigate = 6,
-  Menu = 7,
-  Charging = 8,
-  Blank = 9
+  Landing = 7,
+  Menu = 8,
+  Charging = 9,
+  Blank = 10
 };
 DEFINE_WRAPPING_BOUNDS(MainPage, MainPage::Debug, MainPage::Menu);
 
@@ -47,6 +48,7 @@ enum class DisplayRenderContext : uint8_t {
   Debug = 14,
   Debug2 = 15,
   ThermalTrack = 16,
+  Landing = 17,
   MainMenu = 20,
   ModalMenu = 30,
 };
